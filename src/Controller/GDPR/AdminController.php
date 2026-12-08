@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Catlyn
+ *
+ * This source file is licensed under the GNU General Public License version 3 (GPLv3).
+ *
+ * Full copyright and license information is available in
+ * LICENSE.md and NOTICE.md which are distributed with this source code.
+ *
+ * @copyright  Copyright (c) Catlyn contributors and the original authors (see NOTICE.md)
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html  GNU General Public License version 3 (GPLv3)
+ */
+
+namespace Catlyn\Bundle\AdminBundle\Controller\GDPR;
+
+use Catlyn\Bundle\AdminBundle\Controller\AdminAbstractController;
+use Catlyn\Bundle\AdminBundle\GDPR\DataProvider\Manager;
+use Catlyn\Controller\KernelControllerEventInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\Component\Routing\Attribute\Route;
+
+/**
+ *
+ * @internal
+ */
+class AdminController extends AdminAbstractController implements KernelControllerEventInterface
+{
+    #[Route(path: '/get-data-providers', name: 'catlyn_admin_gdpr_admin_getdataproviders', methods: ['GET'])]
+    public function getDataProvidersAction(Manager $manager): JsonResponse
+    {
+        $response = [];
+        foreach ($manager->getServices() as $service) {
+            $response[] = [
+                'name' => $service->getName(),
+                'jsClass' => $service->getJsClassName(),
+            ];
+        }
+
+        return $this->adminJson($response);
+    }
+
+    public function onKernelControllerEvent(ControllerEvent $event): void
+    {
+        if (!$event->isMainRequest()) {
+            return;
+        }
+
+        $this->checkActionPermission($event, 'gdpr_data_extractor');
+    }
+}
