@@ -2198,16 +2198,26 @@ catlyn.helpers.editmode.openVideoEditPanel = function (data, callback) {
         enableKeyEvents: true,
         listeners: {
             keyup: function (el) {
-                if (allowedTypes.includes("youtube")
-                    && (el.getValue().indexOf("youtu.be") >= 0 || el.getValue().indexOf("youtube.com") >= 0) && el.getValue().indexOf("http") >= 0) {
+                // the host of the typed URL, so "youtube.com" elsewhere in it does not count
+                let host = "";
+                try {
+                    host = new URL(el.getValue()).hostname.toLowerCase();
+                } catch (e) {
+                }
+                const isHost = function (domains) {
+                    return domains.some(function (d) {
+                        return host === d || host.endsWith("." + d);
+                    });
+                };
+                if (allowedTypes.includes("youtube") && isHost(["youtube.com", "youtu.be"])) {
                     form.getComponent("type").setValue("youtube");
                     updateType("youtube");
                 } else if (allowedTypes.includes("vimeo")
-                    && el.getValue().indexOf("vimeo") >= 0 && el.getValue().indexOf("http") >= 0) {
+                    && isHost(["vimeo.com"])) {
                     form.getComponent("type").setValue("vimeo");
                     updateType("vimeo");
                 } else if (allowedTypes.includes("dailymotion")
-                    && (el.getValue().indexOf("dai.ly") >= 0 || el.getValue().indexOf("dailymotion") >= 0) && el.getValue().indexOf("http") >= 0) {
+                    && isHost(["dai.ly", "dailymotion.com"])) {
                     form.getComponent("type").setValue("dailymotion");
                     updateType("dailymotion");
                 }

@@ -46,7 +46,7 @@ function t(key, defaultValue, placeholders) {
             let pKeys = Object.keys(placeholders);
 
             for (let i = 0; i < pKeys.length; i++) {
-                let regExp = new RegExp('\{(' + pKeys[i] + ')\}', 'gi');
+                let regExp = new RegExp('\\{(' + pKeys[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')\\}', 'gi');
                 let replace = placeholders[pKeys[i]];
 
                 if (trans.match(regExp)) {

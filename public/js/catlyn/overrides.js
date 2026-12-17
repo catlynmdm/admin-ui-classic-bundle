@@ -911,7 +911,7 @@ Ext.define('EXTJS-17231.ext.dom.Element.validIdRe', {
     validIdRe: /^[a-z][a-z0-9\-_:.]*$/i,
 
     getObservableId: function () {
-        return (this.observableId = this.callParent().replace(/([.:])/g, "\\$1"));
+        return (this.observableId = this.callParent().replace(/([\\.:])/g, "\\$1"));
     }
 });
 

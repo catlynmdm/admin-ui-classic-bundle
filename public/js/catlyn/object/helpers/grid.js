@@ -559,7 +559,7 @@ catlyn.object.helpers.grid = Class.create({
                             colValues.split(";").forEach(value => {
                                 if (displayValue.indexOf(value + ",") === 0) {
                                     displayValue = t(value) + displayValue.substr(value.length);
-                                } else if (displayValue.indexOf("," + value) === displayValue.length - value.length - 1) {
+                                } else if (displayValue.endsWith("," + value)) {
                                     displayValue = displayValue.substr(0, displayValue.length - value.length) + t(value);
                                 } else {
                                     displayValue = displayValue.replace("," + value + ",", "," + t(value) + ",");
